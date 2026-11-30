@@ -1,14 +1,19 @@
 import argparse
 import sys
-from dataclasses import asdict
 from pathlib import Path
 
 from config import Config
+from maven import MavenRepository, checked_artifact
 
 
 def run(config: Config) -> None:
-    for key, value in asdict(config).items():
-        print(f'{key} = {value}')
+    if config.test_mode:
+        raise ValueError('локальный тестовый режим появится на этапе 3')
+    root = checked_artifact(*config.package.split(':'), config.version)
+    for dependency in MavenRepository(config.repository).direct(root):
+        scope = dependency.scope or 'compile'
+        optional = ', optional' if dependency.optional else ''
+        print(f'{":".join(dependency.artifact)} ({scope}{optional})')
 
 
 def main() -> int:
