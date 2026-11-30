@@ -4,11 +4,18 @@ from pathlib import Path
 
 from config import Config
 from graph import build_graph
+from operations import dependency_order
 
 
 def run(config: Config) -> None:
-    for package, children in build_graph(config).items():
-        print(f'{package} -> {", ".join(children) or "-"}')
+    graph = build_graph(config)
+    root = next(iter(graph))
+    order = [package for package in dependency_order(graph) if package != root]
+    print('Порядок загрузки зависимостей:')
+    if not order:
+        print('(нет зависимостей)')
+    for position, package in enumerate(order, start=1):
+        print(f'{position}. {package}')
 
 
 def main() -> int:

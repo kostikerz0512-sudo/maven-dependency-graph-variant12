@@ -26,3 +26,6 @@ python3 main.py examples/diamond.toml
 python3 main.py examples/cycle.toml
 python3 main.py examples/single.toml
 ```
+
+На этапе 4 основной режим печатает порядок загрузки. Результаты для
+тестовых графов и сравнение с Maven приведены в [отчёте](comparison/order.md).
