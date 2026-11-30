@@ -3,17 +3,12 @@ import sys
 from pathlib import Path
 
 from config import Config
-from maven import MavenRepository, checked_artifact
+from graph import build_graph
 
 
 def run(config: Config) -> None:
-    if config.test_mode:
-        raise ValueError('локальный тестовый режим появится на этапе 3')
-    root = checked_artifact(*config.package.split(':'), config.version)
-    for dependency in MavenRepository(config.repository).direct(root):
-        scope = dependency.scope or 'compile'
-        optional = ', optional' if dependency.optional else ''
-        print(f'{":".join(dependency.artifact)} ({scope}{optional})')
+    for package, children in build_graph(config).items():
+        print(f'{package} -> {", ".join(children) or "-"}')
 
 
 def main() -> int:

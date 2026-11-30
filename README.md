@@ -16,3 +16,13 @@ python3 main.py examples/invalid.toml
 ```sh
 python3 main.py examples/junit.toml
 ```
+
+На этапе 3 программа печатает список смежности достижимых узлов. Тестовый
+репозиторий — файл TOML вида `A = ["B", "C"]`. Путь к нему отсчитывается
+от каталога конфигурации. Версия валидируется и используется только для Maven.
+
+```sh
+python3 main.py examples/diamond.toml
+python3 main.py examples/cycle.toml
+python3 main.py examples/single.toml
+```
