@@ -18,6 +18,11 @@ class MavenError(ValueError):
     pass
 
 
+class PomTreeBuilder(ET.TreeBuilder):
+    def doctype(self, name, public_id, system_id):
+        raise MavenError('DTD в POM не поддерживается')
+
+
 @dataclass(frozen=True)
 class Dependency:
     group: str
@@ -74,9 +79,12 @@ def read_dependencies(parent: ET.Element, path: str, properties: dict[str, str])
     for item in parent.findall(path):
         exclusions = frozenset((value(entry, 'groupId'), value(entry, 'artifactId'))
                                for entry in item.findall('exclusions/exclusion'))
+        kind = value(item, 'type', 'jar')
+        classifier = value(item, 'classifier')
+        if not COORDINATE.fullmatch(kind) or (classifier and not COORDINATE.fullmatch(classifier)):
+            raise MavenError(f'некорректный тип или классификатор зависимости: {kind!r}, {classifier!r}')
         yield Dependency(value(item, 'groupId'), value(item, 'artifactId'),
-                         value(item, 'version'), value(item, 'scope'),
-                         value(item, 'type', 'jar'), value(item, 'classifier'),
+                         value(item, 'version'), value(item, 'scope'), kind, classifier,
                          value(item, 'optional').lower() == 'true', exclusions)
 
 
@@ -95,10 +103,8 @@ class MavenRepository:
                 data = response.read(MAX_POM_BYTES + 1)
             if len(data) > MAX_POM_BYTES:
                 raise MavenError(f'размер POM превышает {MAX_POM_BYTES} байт: {url}')
-            if b'<!DOCTYPE' in data or b'<!ENTITY' in data:
-                raise MavenError(f'POM содержит DTD: {url}')
-            root = ET.fromstring(data)
-        except (URLError, OSError, ET.ParseError) as error:
+            root = ET.fromstring(data, parser=ET.XMLParser(target=PomTreeBuilder()))
+        except (URLError, OSError, ET.ParseError, MavenError) as error:
             raise MavenError(f'не удалось прочитать POM {url}: {error}') from error
         for element in root.iter():
             element.tag = element.tag.split('}', 1)[-1]

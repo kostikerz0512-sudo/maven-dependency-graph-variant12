@@ -4,18 +4,15 @@ from pathlib import Path
 
 from config import Config
 from graph import build_graph
-from operations import dependency_order
+from render import ascii_tree, mermaid
 
 
 def run(config: Config) -> None:
     graph = build_graph(config)
-    root = next(iter(graph))
-    order = [package for package in dependency_order(graph) if package != root]
-    print('Порядок загрузки зависимостей:')
-    if not order:
-        print('(нет зависимостей)')
-    for position, package in enumerate(order, start=1):
-        print(f'{position}. {package}')
+    print(mermaid(graph))
+    if config.ascii_tree:
+        print(file=sys.stderr)
+        print(ascii_tree(graph), file=sys.stderr)
 
 
 def main() -> int:

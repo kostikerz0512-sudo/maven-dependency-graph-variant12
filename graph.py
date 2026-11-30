@@ -59,7 +59,9 @@ def maven_graph(config: Config) -> Graph:
             if scope not in {'compile', 'runtime'}:
                 continue
             version = (managed.version if managed else '') or dep.version
-            chosen = selected.setdefault(dep.identity, checked_artifact(dep.group, dep.name, version))
+            if dep.identity not in selected:
+                selected[dep.identity] = checked_artifact(dep.group, dep.name, version)
+            chosen = selected[dep.identity]
             child_label = ':'.join(chosen)
             if dep.kind != 'jar' or dep.classifier:
                 child_label += f' [{dep.kind}{":" + dep.classifier if dep.classifier else ""}]'

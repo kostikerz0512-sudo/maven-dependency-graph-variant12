@@ -1,0 +1,5 @@
+package = "A"
+repository = "diamond.graph.toml"
+test_mode = "true"
+version = "1"
+ascii_tree = false
