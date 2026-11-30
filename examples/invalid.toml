@@ -1,0 +1,5 @@
+package = "junit"
+repository = "not-a-url"
+test_mode = false
+version = "../bad"
+ascii_tree = "yes"
